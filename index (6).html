@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fitted">
+<title>Fitted</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#f7f7f8;--ink:#09090b;--mute:#71717a;--line:#e4e4e7;--well:#efeff1;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;overflow-x:hidden}
+body{background:var(--bg);color:var(--ink);font:500 15px/1.4 "Plus Jakarta Sans",-apple-system,sans-serif;max-width:430px;margin:auto;padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 92px)}
+h1{font-size:34px;font-weight:700;letter-spacing:-.02em;margin-bottom:14px}
+h2{font-size:17px;letter-spacing:-.02em;margin:24px 0 10px}
+p{color:var(--mute);margin:10px 0}
+.mono,.meta{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:11px;color:var(--mute);font-weight:400}
+button,input,select{font:inherit;color:inherit}
+input,select{font-size:16px!important}
+button,.add{border:1px solid var(--line);border-radius:99px;background:#fff;padding:10px 16px;font-weight:600;transition:all .15s;cursor:pointer}
+button:active,.add:active{transform:scale(.98)}
+button.on,button.main{background:var(--ink);border-color:var(--ink);color:#fff}
+button.main{display:block;width:100%;padding:16px;margin:10px 0}
+button.done{color:#15803d;border-color:#15803d;background:#fff}
+.cap{text-transform:capitalize}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.row>*{white-space:nowrap}
+.scroll{flex-wrap:nowrap;overflow-x:auto;margin:10px -16px;padding:0 16px;scrollbar-width:none}
+.scroll>*{flex-shrink:0}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;background:var(--well);border-radius:99px;padding:3px;margin:10px 0}
+.seg button{border:0;background:none;padding:8px 2px;min-width:0}
+.seg button.on{background:var(--ink)}
+.seg small{display:block;font:400 10px var(--mono);opacity:.65}
+.card{background:#fff;border:1px solid var(--line);border-radius:24px;padding:10px;margin:12px 0}
+.lay,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+figure{min-width:0;position:relative}
+.well{aspect-ratio:1;border-radius:16px;background:var(--well);overflow:hidden;position:relative;display:grid;place-items:center}
+.well img{width:100%;height:100%;object-fit:contain}
+.ctl{position:absolute;top:6px;width:32px;height:32px;padding:6px;display:grid;place-items:center}
+.ctl.l{left:6px}.ctl.r{right:6px}
+.ctl.pin{color:#d97706;border-color:#d97706}
+svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+figcaption{font-size:13px;padding:6px 2px 2px;overflow-wrap:anywhere}
+figcaption .meta{display:block}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.add{display:block;background:var(--ink);color:#fff;text-align:center;padding:16px;margin:10px 0}
+.add input{display:none}
+label{display:block;margin-top:12px;font-size:13px;color:var(--mute)}
+input[type=text],select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;margin-top:5px;color:var(--ink)}
+input[type=file]{margin-top:8px;max-width:100%}
+nav{position:fixed;left:0;right:0;bottom:0;max-width:430px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px)}
+nav button{border:0;padding:6px 0;font-size:11px;color:var(--mute);border-radius:14px}
+nav button.on{background:none;color:var(--ink)}
+nav svg{display:block;width:23px;height:23px;margin:0 auto 2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+label.add{color:#fff;font-size:15px}
+.meta{text-transform:none}
+.board{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-flow:dense;align-items:center;background:#f2f2f4;border-radius:16px;padding:8px;overflow:hidden}
+.board img{width:100%;display:block;grid-column:span 3}
+.board .b-layer{order:1}.board .b-top{order:2}.board .b-bottom{order:3;grid-row:span 2}.board .b-shoes{order:4;grid-column:4/-1}.board .b-jewelry{order:5;grid-column:5/span 2}
+.board:not(:has(.b-layer)) .b-top{grid-column:2/6}
+h1{letter-spacing:-.03em;font-weight:800}
+.mono{text-transform:uppercase;letter-spacing:.12em;font-size:10px}
+button:active,.add:active,figure:active{transform:scale(.97)}
+nav{background:#ffffffd9;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+nav button.on,.row button.on,.seg button.on{position:relative}
+.pager{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px;scroll-padding:0 16px;scrollbar-width:none}
+.stage{flex:0 0 100%;scroll-snap-align:start;border-radius:28px}
+.bento{display:grid;grid-template-columns:3fr 2fr;gap:8px;align-items:start}
+.col{display:grid;gap:8px;min-width:0}
+.bento .well{background:#f2f2f4}
+.bento figure.locked .well{outline:2px solid var(--ink);outline-offset:-2px}
+.tag{position:absolute;left:8px;bottom:7px;right:8px;font-size:11px;line-height:1.25;pointer-events:none}
+.tag .mono{display:block}
+.badge{position:absolute;top:44px;left:8px;background:var(--ink);color:#fff;border-radius:6px;padding:2px 6px}
+.bento .ctl{width:30px;height:30px}
+.acts{display:flex;gap:8px;margin-top:10px}
+.acts button{width:50px;height:50px;padding:13px;flex:none}
+.acts .wear{flex:1;width:auto;padding:0 8px}
+.toast{position:fixed;left:0;right:0;margin:auto;width:max-content;top:calc(env(safe-area-inset-top) + 12px);background:var(--ink);color:#fff;border-radius:99px;padding:11px 18px;z-index:9;white-space:nowrap}
+.shade{position:fixed;inset:0;background:#0006;z-index:8;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:430px;border-radius:28px 28px 0 0;padding:20px 20px calc(env(safe-area-inset-bottom) + 20px)}
+.compare{position:relative}
+.compare .top-img{position:absolute;inset:0}
+.compare input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize}
+.compare i{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);pointer-events:none}
+.row,.seg{position:relative}
+.row button,.seg button,nav button{position:relative;z-index:1}
+.ghost{position:absolute;z-index:0;pointer-events:none}
+nav button.on{background:var(--well)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script src="https://cdn.jsdelivr.net/npm/motion@11.11.17/dist/motion.js"></script>
+<script>
+const OCC=['Class','Hanging out','Gym','Family','Work','Event'],WX=['Hot','Mild','Cold','Rain'],TYPES=['top','bottom','shoes','layer','jewelry'],COLORS=['black','white','grey','navy','blue','denim','brown','tan','green','red','pink','purple','yellow','orange'],NEUTRAL=['black','white','grey','navy','denim','brown','tan'];
+let S={items:[],liked:[],history:[],me:{}},tab='Today',occ='Class',wx='Mild',fits=[],filter='all',draft=null,db,ready=false;
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const item=id=>S.items.find(i=>i.id===id);
+const btn=(t,a,on)=>`<button class="${on?'on':''}" onclick="${a}">${t}</button>`;
+
+function open(){return new Promise((ok,no)=>{const r=indexedDB.open('closet',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+function load(){return new Promise((ok,no)=>{const r=db.transaction('s').objectStore('s').get('state');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+function save(){if(!ready)return;const t=db.transaction('s','readwrite');t.objectStore('s').put(S,'state');t.onabort=()=>alert('Could not save. Free up space, then back up.')}
+
+const PIN='<svg viewBox="0 0 24 24"><path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/></svg>',SWAP='<svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 00-14-4L4 9m0-5v5h5M4 13a8 8 0 0014 4l2-2m0 5v-5h-5"/></svg>';
+const ORDER=['top','bottom','shoes','layer','jewelry'];
+const title=i=>esc(i.name||i.color+' '+i.type);
+const day=d=>new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const worn=id=>{const x=[...S.history].reverse().find(x=>x.ids.includes(id));return x?'worn '+day(x.date):'not worn'};
+function tile(i,f){const on=f!=null&&fits[f].lock.includes(i.id);return `<figure><div class="well"><img src="${i.img}" alt="${title(i)}">${f!=null?`<button class="ctl l ${on?'pin':''}" aria-label="Lock" onclick="lock(${f},'${i.id}')">${PIN}</button><button class="ctl r" aria-label="Swap" onclick="swap(${f},'${i.id}')">${SWAP}</button>`:''}</div><figcaption class="cap">${title(i)}<span class="meta">${esc(i.brand||i.type)}</span></figcaption></figure>`}
+function lay(ids,f){const p=ids.map(item).filter(Boolean).sort((a,b)=>ORDER.indexOf(a.type)-ORDER.indexOf(b.type));
+ return `<div class="lay">${p.map(i=>tile(i,f)).join('')}${f!=null&&occ!=='Gym'&&!p.some(i=>i.type==='jewelry')?'<figure><div class="well meta">No jewelry</div></figure>':''}</div>`}
+function swap(f,id){const o=item(id),fit=fits[f],a=S.items.filter(i=>i.type===o.type&&i.id!==id&&suits(i));
+ if(!a.length)return alert('No other '+o.type+' fits this occasion and weather.');
+ const n=a[Math.random()*a.length|0].id;fit.ids=fit.ids.map(x=>x===id?n:x);fit.lock=fit.lock.filter(x=>x!==id);fit.liked=fit.worn=false;fit.why='';render()}
+function skip(f){const old=[...fits[f].ids].sort().join(),n=make().find(x=>!fits.some(y=>[...y.ids].sort().join()===[...x.ids].sort().join()));
+ if(n)fits[f]=n;else if(fits.length>1){fits.splice(f,1);cur=0}else return alert('No other combination yet. Add more pieces: '+old.split(',').length+' used here.');render()}
+let cur=0,asking=false,pieces=false;
+function board(ids){return `<div class="board">${ids.map(item).filter(Boolean).map(i=>`<img class="b-${i.type}" src="${i.img}" alt="${title(i)}">`).join('')}</div>`}
+async function ask(){
+ const key=getKey();if(!key)return alert('Add your Gemini key in the Me tab first.');
+ const list=S.items.filter(suits).map(({id,type,color,shape,warmth,name,brand,loud})=>({id,type,color,shape,warmth,name,brand,loud}));
+ if(!confirm('Send your list of pieces (no photos) to Google Gemini?'))return;
+ asking=true;render();const o=occ,w=wx;
+ try{
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:`Make up to 3 outfits for ${o}, ${w} weather, using only these ids. Each needs one top, one bottom, one shoes, at most one layer and one jewelry${o==='Gym'?' (no jewelry)':''}. Reply as JSON [{"ids":[],"why":"under 12 plain words"}]. Pieces: ${JSON.stringify(list)}`}]}],generationConfig:{responseMimeType:'application/json'}})});
+  const j=await r.json();if(!r.ok)throw Error(j.error?.message||r.status);
+  const ok=JSON.parse(j.candidates[0].content.parts.map(p=>p.text||'').join('')).filter(x=>{const p=x.ids.map(id=>list.find(i=>i.id===id));if(p.some(i=>!i))return false;const t=p.map(i=>i.type);return new Set(t).size===t.length&&['top','bottom','shoes'].every(k=>t.includes(k))&&!(o==='Gym'&&t.includes('jewelry'))}).slice(0,3);
+  if(!ok.length)throw Error('No usable outfit came back.');
+  if(o===occ&&w===wx){fits=ok.map(x=>({ids:x.ids,why:String(x.why||''),lock:[]}));cur=0;asking=false;render();sheet();return}
+ }catch(e){alert('Ask AI failed: '+e.message)}
+ asking=false;render()}
+function suits(i){
+ if(i.wash||!i.occ.includes(occ))return false;
+ if(wx==='Hot'&&i.warmth==='warm')return false;
+ if(wx==='Cold'&&i.warmth==='light'&&['bottom','layer'].includes(i.type))return false;
+ if(wx==='Rain'&&['shoes','layer'].includes(i.type)&&!i.rain)return false;
+ return true}
+function score(ids){
+ const p=ids.map(item),bright=new Set(p.map(i=>i.color).filter(c=>!NEUTRAL.includes(c)));
+ let s=10-Math.max(0,bright.size-1)*4-Math.max(0,p.filter(i=>i.loud).length-1)*4;
+ const shapes=p.filter(i=>i.type==='top'||i.type==='bottom').map(i=>i.shape);
+ if(shapes[0]!==shapes[1])s+=2;
+ S.liked.forEach(l=>s+=ids.filter(x=>l.includes(x)).length*.3);
+ S.history.slice(-5).forEach(h=>s-=ids.filter(x=>h.ids.includes(x)&&['top','bottom'].includes(item(x)?.type)).length*2);
+ return s+Math.random()}
+function make(lockIds=[]){
+ const pool=t=>{const l=lockIds.map(item).filter(i=>i&&i.type===t);return l.length?l:S.items.filter(i=>i.type===t&&suits(i))};
+ const need=['top','bottom','shoes'].map(pool);
+ if(need.some(a=>!a.length))return[];
+ const pick=a=>a[Math.random()*a.length|0],all=new Map();
+ for(let n=0;n<500;n++){
+  const ids=need.map(a=>pick(a).id);
+  const l=pool('layer'),j=pool('jewelry');
+  if(l.length&&(wx==='Cold'||wx==='Rain'||lockIds.some(x=>l.some(i=>i.id===x))||(wx==='Mild'&&Math.random()<.4)))ids.push(pick(l).id);
+  if(j.length&&occ!=='Gym')ids.push(pick(j).id);
+  const k=[...ids].sort().join();
+  if(!all.has(k))all.set(k,{ids,s:score(ids),lock:[...lockIds]})}
+ const sorted=[...all.values()].sort((a,b)=>b.s-a.s),out=[];
+ for(const f of sorted)if(out.length<3&&out.every(o=>f.ids.filter(x=>o.ids.includes(x)).length<2))out.push(f);
+ for(const f of sorted)if(out.length<3&&!out.includes(f))out.push(f);
+ return out}
+function gen(){cur=0;fits=make();render();if(!fits.length)alert('No fit for this occasion and weather. Check your pieces’ tags.')}
+function lock(f,id){const l=fits[f].lock;l.includes(id)?l.splice(l.indexOf(id),1):l.push(id);render()}
+function shuffle(f){const n=make(fits[f].lock)[0];if(n)fits[f]=n;render()}
+function like(f){const ids=fits[f].ids,k=[...ids].sort().join();if(!S.liked.some(l=>[...l].sort().join()===k))S.liked.push([...ids]);save();fits[f].liked=true;render()}
+function wear(f){S.history.push({date:new Date().toISOString(),ids:[...fits[f].ids]});save();fits[f].worn=true;render()}
+
+const ICON={Today:'M12 8a4 4 0 100 8 4 4 0 000-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19',Closet:'M12 8V7a2 2 0 10-2-2M12 8l9 8v2H3v-2z',Saved:'M12 20S4 15 4 9a4 4 0 018-1 4 4 0 018 1c0 6-8 11-8 11z',Me:'M12 4a4 4 0 100 8 4 4 0 000-8M4 21c1-8 15-8 16 0'};
+function stage(f,n){
+ const p=f.ids.map(item).filter(Boolean),by=t=>p.find(i=>i.type===t);
+ const cell=(i,ratio='1')=>{const on=f.lock.includes(i.id);return `<figure data-id="${i.id}" class="${on?'locked':''}"><div class="well" style="aspect-ratio:${ratio}"><img src="${i.img}" alt="${title(i)}"><button class="ctl l ${on?'pin':''}" aria-label="Lock" onclick="pin(${n},'${i.id}')">${PIN}</button><button class="ctl r" aria-label="Swap" onclick="change(${n},['${i.id}'],()=>swap(${n},'${i.id}'))">${SWAP}</button>${on?'<span class="badge mono">Locked</span>':''}<div class="tag cap"><span class="mono">${esc(i.brand||i.type)}</span>${title(i)}</div></div></figure>`};
+ const neutral=p.every(i=>NEUTRAL.includes(i.color)),loose=p.some(i=>i.shape==='loose');
+ return `<div class="card stage"><div class="bento"><div class="col">${by('layer')?cell(by('layer')):''}${cell(by('top'))}${cell(by('bottom'),'4/5')}</div><div class="col">${cell(by('shoes'))}${occ==='Gym'?'':by('jewelry')?cell(by('jewelry')):'<div class="well mono">No jewelry</div>'}<div class="mono">${neutral?'Neutral':'Color'}, ${loose?'relaxed':'clean'}</div></div></div>${f.why?`<p>${esc(f.why)}</p>`:''}
+ <div class="acts"><button class="main wear ${f.worn?'done':''}" style="margin:0" ${f.worn?'disabled':''} onclick="wearIt(${n})">${f.worn?'✓ Worn':'Wearing this'}</button>
+ <button aria-label="Like" class="${f.liked?'done':''}" onclick="like(${n});move(document.querySelectorAll('.acts')[${n}].children[1],{scale:[1.3,1]})"><svg viewBox="0 0 24 24"><path d="${ICON.Saved}"/></svg></button>
+ <button aria-label="Shuffle" onclick="change(${n},fits[${n}].ids.filter(x=>!fits[${n}].lock.includes(x)),()=>shuffle(${n}))">${SWAP}</button>
+ <button aria-label="Ask AI" onclick="ask()">${asking?'…':'AI'}</button></div></div>`}
+function paged(el){cur=Math.round(el.scrollLeft/(el.clientWidth-20));$('page').textContent=`${cur+1} / ${fits.length}`}
+const tileOf=(n,id)=>document.querySelectorAll('.stage')[n]?.querySelector(`[data-id="${id}"]`);
+async function change(n,ids,act){
+ await Promise.all(ids.map(id=>move(tileOf(n,id),{scale:.92,opacity:0,y:-8},{type:'tween',duration:.12})));
+ const had=new Set(fits[n].ids);act();render();
+ (fits[n]?.ids||[]).filter(id=>ids.includes(id)||!had.has(id)).forEach((id,k)=>move(tileOf(n,id),{scale:[.92,1],opacity:[0,1],y:[-8,0]},{delay:k*.04}))}
+function pin(n,id){lock(n,id);move(tileOf(n,id)?.querySelector('.ctl.l'),{scale:[1.4,1]},{damping:14})}
+function wearIt(n){wear(n);const t=document.createElement('div');t.className='toast';t.textContent='✓ Added to history';document.body.append(t);move(t,{y:[-20,0],opacity:[0,1]});setTimeout(()=>t.remove(),2000)}
+function sheet(){const s=document.createElement('div');s.className='shade';s.onclick=e=>{if(e.target===s)s.remove()};s.innerHTML=`<div class="sheet"><h1>Why these</h1>${fits.map((f,n)=>`<p><b>Fit ${n+1}.</b> ${esc(f.why)}</p>`).join('')}<button class="main" onclick="this.closest('.shade').remove()">Close</button></div>`;document.body.append(s);move(s.firstChild,{y:[300,0]})}
+function samples(){
+ const art={top:'M230 150L300 130Q350 175 400 130L470 150L580 260L520 330L475 295V560H225V295L180 330L120 260Z',bottom:'M250 120H450L480 590H385L350 270L315 590H220Z',shoes:'M90 420Q100 300 210 310L330 390L560 420Q620 440 610 500H95Z',jewelry:'M350 180a170 170 0 1 0 .1 0M350 215a135 135 0 1 1-.1 0'};
+ [['top','white','Boxy tee'],['top','grey','Crew sweat'],['bottom','black','Straight trouser'],['bottom','denim','Wide jean'],['shoes','brown','Leather low'],['jewelry','grey','Silver chain']].forEach(([type,color,name],n)=>{
+  const c=canvas(700,700),x=c.getContext('2d');x.fillStyle='#f2f2f4';x.fillRect(0,0,700,700);x.shadowColor='#0002';x.shadowBlur=24;x.shadowOffsetY=14;x.fillStyle={white:'#fdfdfd',grey:'#a9abb0',black:'#1c1c1f',denim:'#4a6488',brown:'#6e4a33'}[color];x.fill(new Path2D(art[type]),'evenodd');
+  S.items.push({id:'i'+(n+1),img:c.toDataURL('image/jpeg',.9),type,color,name,brand:'Sample',warmth:'medium',shape:'regular',occ:[...OCC],rain:true})});
+ save();gen()}
+function unsample(){const ids=S.items.filter(i=>i.brand==='Sample').map(i=>i.id);S.items=S.items.filter(i=>!ids.includes(i.id));S.liked=S.liked.filter(l=>!l.some(x=>ids.includes(x)));S.history=S.history.filter(x=>!x.ids.some(y=>ids.includes(y)));fits=[];save();render()}
+const views={
+Today(){
+ const ready=['top','bottom','shoes'].every(t=>S.items.some(i=>i.type===t)),deg={Hot:'75°F+',Mild:'55–74°',Cold:'<55°F',Rain:'wet'};
+ cur=Math.min(cur,Math.max(0,fits.length-1));
+ return `<div class="mono">${new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}</div><h1>Today</h1>
+ <div class="row scroll">${OCC.map(o=>btn(o,`occ='${o}';cur=0;fits=[];render()`,o===occ)).join('')}</div>
+ <div class="seg">${WX.map(w=>btn(`${w}<small>${deg[w]}</small>`,`wx='${w}';cur=0;fits=[];render()`,w===wx)).join('')}</div>
+ ${!ready?`<div class="card"><p>Add a top, bottom and shoes, or preview with samples.</p><button class="main" onclick="go('Closet')">Add my clothes</button><button style="width:100%" onclick="samples()">Try sample pieces</button></div>`
+ :!fits.length?`<button class="main" onclick="gen()">Show fits</button>`
+ :`<div class="mono" id="page" style="text-align:right;margin:8px 0">${cur+1} / ${fits.length}</div><div class="pager" onscroll="paged(this)">${fits.map(stage).join('')}</div>`}`},
+Closet(){const a=S.items.filter(i=>filter==='all'||i.type===filter);return `<h1>Closet</h1><div class="mono">${S.items.length} ${S.items.length===1?'item':'items'}</div><label class="add">Add item<input type="file" accept="image/*" onchange="upload(this.files[0])"></label><div class="row scroll cap">${['all',...TYPES].map(t=>btn(t[0].toUpperCase()+t.slice(1),`filter='${t}';render()`,t===filter)).join('')}</div>
+ ${S.items.some(i=>i.brand==='Sample')?'<div class="row"><button onclick="unsample()">Remove sample pieces</button></div>':''}${a.length?'':'<p>No items here.</p>'}<div class="grid">${a.map(i=>`<figure onclick="edit('${i.id}')"><div class="well"><img src="${i.img}" alt=""></div><figcaption class="cap">${title(i)}<span class="meta">${i.brand?esc(i.brand)+', ':''}${i.warmth}, ${i.wash?'in wash':worn(i.id)}</span></figcaption></figure>`).join('')}</div>`},
+Saved(){return `<h1>Saved</h1><h2>Liked fits</h2>${S.liked.map((l,n)=>`<div class="card">${lay(l)}<div class="row">${btn('Remove',`S.liked.splice(${n},1);save();render()`)}</div></div>`).join('')||'<p>Like a fit on Today to keep it here.</p>'}<h2>Worn</h2>${[...S.history].reverse().map(h=>`<div class="card"><p class="mono">${day(h.date)}</p>${lay(h.ids)}</div>`).join('')||'<p>Tap “Wearing this” to start your history.</p>'}`},
+Me(){return `<h1>Me</h1><div class="card">${['Height','Sizes','Preferred fit'].map(k=>`<label>${k}<input type="text" value="${esc(S.me[k])}" onchange="S.me['${k}']=this.value;save()"></label>`).join('')}</div><div class="card"><label>Gemini key, for Ask AI and Pro Clean<input type="text" style="-webkit-text-security:disc" autocomplete="off" autocapitalize="off" value="${esc(getKey())}" onchange="setKey(this.value)"></label><p>Off until you add one. It stays on this phone and is not included in backups.</p></div><div class="card"><p>Your closet is stored only on this phone. Back it up often.</p><div class="row">${btn('Back up','backup()')}</div><label>Restore from a backup<input type="file" accept=".json" onchange="restore(this.files[0])"></label></div>`}};
+const SPRING={type:'spring',stiffness:380,damping:32};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const move=(el,kf,o)=>window.Motion&&!calm&&el?Motion.animate(el,kf,{...SPRING,...o}):null;
+const pills=()=>[...document.querySelectorAll('button.on')].map(b=>({k:b.parentElement.className,r:b.getBoundingClientRect()}));
+function render(){const old=pills(),sx=[...document.querySelectorAll('.scroll,.pager')].map(e=>e.scrollLeft);$('app').innerHTML=draft?form():views[tab]();$('nav').innerHTML=Object.keys(views).map(t=>btn(`<svg viewBox="0 0 24 24"><path d="${ICON[t]}"/></svg>${t}`,`go('${t}')`,t===tab)).join('');
+ document.querySelectorAll('.scroll,.pager').forEach((e,i)=>e.scrollLeft=sx[i]||0);
+ document.querySelectorAll('button.on').forEach(b=>{const box=b.parentElement,p=old.find(o=>o.k===box.className);if(!p||!window.Motion||calm)return;
+  const r=b.getBoundingClientRect(),dx=p.r.left-r.left;if(!dx||Math.abs(p.r.top-r.top)>60)return;
+  const g=document.createElement('span');g.className='ghost';g.style.cssText=`left:${b.offsetLeft}px;top:${b.offsetTop}px;height:${b.offsetHeight}px;border-radius:${getComputedStyle(b).borderRadius};background:${getComputedStyle(b).backgroundColor}`;
+  b.style.background=b.style.borderColor='transparent';box.append(g);
+  const a=move(g,{x:[dx,0],width:[p.r.width+'px',r.width+'px']});a.then(()=>{g.remove();b.style.background=b.style.borderColor=''})})}
+function go(t){tab=t;draft=null;render();scrollTo(0,0)}
+
+const loadImg=b=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{URL.revokeObjectURL(i.src);ok(i)};i.onerror=no;i.src=URL.createObjectURL(b)});
+const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+async function square(blob,clean){
+ const im=await loadImg(blob),k=Math.min(1,1200/Math.max(im.width,im.height)),c=canvas(Math.round(im.width*k),Math.round(im.height*k)),x=c.getContext('2d');
+ x.drawImage(im,0,0,c.width,c.height);
+ let X=0,Y=0,W=c.width,H=c.height;
+ if(clean){
+  const d=x.getImageData(0,0,W,H),p=d.data,hist=Array(256).fill(0);let a=W,b=H,e=0,f=0,n=0;
+  for(let i=0;i<p.length;i+=4)if(p[i+3]>20){const q=i/4,u=q%W,v=q/W|0;a=Math.min(a,u);b=Math.min(b,v);e=Math.max(e,u);f=Math.max(f,v);hist[Math.max(p[i],p[i+1],p[i+2])]++;n++}
+  if(!n)throw Error('empty');
+  let top=255,seen=0;while(top>0&&(seen+=hist[top])<n*.02)top--;
+  const gain=Math.max(1,Math.min(1.15,235/(top||1)));
+  for(let i=0;i<p.length;i+=4){p[i]*=gain;p[i+1]*=gain;p[i+2]*=gain}
+  x.putImageData(d,0,0);X=a;Y=b;W=e-a+1;H=f-b+1}
+ const o=canvas(700,700),y=o.getContext('2d'),s=Math.min(580/W,580/H);
+ y.fillStyle='#f2f2f4';y.fillRect(0,0,700,700);
+ if(clean){y.shadowColor='#0003';y.shadowBlur=30;y.shadowOffsetY=14}
+ y.drawImage(c,X,Y,W,H,(700-W*s)/2,(700-H*s)/2,W*s,H*s);
+ return o.toDataURL('image/jpeg',.85)}
+async function upload(file){
+ if(!file)return;
+ try{
+  $('app').innerHTML='<h1>Cleaning photo</h1><p>The first time can take a minute or more while the tool downloads.</p>';
+  const orig=await square(file,false);let cleaned=null;
+  try{const m=await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm');cleaned=await square(await m.removeBackground(file),true)}catch(e){console.error(e)}
+  draft={id:'i'+Date.now(),img:cleaned||orig,orig,cleaned,type:'top',color:'black',warmth:'medium',shape:'regular',occ:[...OCC],name:'',brand:'',isNew:true};
+ }catch(e){alert('That photo could not be opened. Try a JPG or PNG.')}
+ render()}
+function edit(id){draft={...item(id),occ:[...item(id).occ]};render();scrollTo(0,0)}
+function set(k,v){draft[k]=v;render()}
+function toggleOcc(o){const a=draft.occ;a.includes(o)?a.splice(a.indexOf(o),1):a.push(o);render()}
+function sel(k,l,opts){return `<label>${l}<select onchange="set('${k}',this.value)">${opts.map(o=>`<option ${draft[k]===o?'selected':''}>${o}</option>`).join('')}</select></label>`}
+function form(){const d=draft,check=(k,l)=>btn(l,`set('${k}',${!d[k]})`,d[k]);
+ return `<h1>${d.isNew?'New item':'Edit item'}</h1>${d.isNew&&d.cleaned?`<div class="well compare"><img src="${d.cleaned}" alt="After"><img class="top-img" src="${d.orig}" alt="Before" style="clip-path:inset(0 50% 0 0)"><i style="left:50%"></i><input type="range" value="50" aria-label="Compare before and after" oninput="const p=this.parentElement;p.children[1].style.clipPath='inset(0 '+(100-this.value)+'% 0 0)';p.children[2].style.left=this.value+'%'"></div><p class="mono">Drag: before / after</p><div class="seg">${btn('Keep original',`set('img',draft.orig)`,d.img===d.orig)}${btn('Use cleaned',`set('img',draft.cleaned)`,d.img===d.cleaned)}</div>`:`<div class="well"><img src="${d.img}" alt=""></div>${d.isNew?'<p>Background removal failed. This is the original.</p>':''}`}${wrinkles(d)}
+ <div class="card">${sel('type','Type',TYPES)}${sel('color','Color',COLORS)}${sel('warmth','Warmth',['light','medium','warm'])}${sel('shape','Shape',['slim','regular','loose'])}
+ ${['name','brand'].map(k=>`<label>${k==='name'?'Name':'Brand'}<input type="text" value="${esc(d[k])}" oninput="draft.${k}=this.value"></label>`).join('')}
+ ${d.type==='jewelry'?sel('metal','Metal',['silver','gold','other'])+sel('weight','Size',['thin','chunky'])+'<div class="row">'+check('daily','Daily wear')+'</div>':''}
+ <label>Occasions</label><div class="row">${OCC.map(o=>btn(o,`toggleOcc('${o}')`,d.occ.includes(o))).join('')}</div><div class="row">${check('loud','Loud')}${check('rain','OK in rain')}${check('wash','In the wash')}</div></div>
+ <div class="row"><button class="main" onclick="keep()">Save</button>${btn(d.isNew?'Retake':'Cancel','draft=null;render()')}${d.isNew?'':btn('Delete','remove()')}</div>`}
+const getKey=()=>{try{return localStorage.getItem('geminiKey')||''}catch(e){return''}};
+function setKey(v){try{localStorage.setItem('geminiKey',v.trim())}catch(e){alert('The key could not be saved.')}}
+async function smooth(){
+ const d=draft,key=getKey();
+ if(!key)return alert('Add your Gemini key in the Me tab first.');
+ if(!confirm('Send this one photo to Google Gemini? Your Google account may be charged.'))return;
+ d.busy=true;render();
+ try{
+  const body=JSON.stringify({contents:[{parts:[{text:'Remove the wrinkles and creases from this item, as if freshly steamed. Keep its exact color, shape, fit, fabric texture, seams, logos and text. Keep the same framing and a plain light grey background. Change nothing else.'},{inline_data:{mime_type:'image/jpeg',data:d.img.split(',')[1]}}]}],generationConfig:{responseModalities:['TEXT','IMAGE']}});
+  let r;
+  for(const model of ['gemini-3.1-flash-image','gemini-nano-banana-3']){
+   r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body});
+   if(r.status!==404)break}
+  const j=await r.json();
+  if(!r.ok)throw Error(j.error?.message||'Request failed ('+r.status+')');
+  const out=j.candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.inlineData||p.inline_data).filter(Boolean).pop();
+  if(!out)throw Error('Gemini did not return a picture. Try again.');
+  const blob=await(await fetch(`data:${out.mimeType||out.mime_type};base64,${out.data}`)).blob();
+  try{const m=await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm');d.smooth=await square(await m.removeBackground(blob),true)}catch(e){d.smooth=await square(blob,false)}
+  d.before=d.img;
+ }catch(e){alert('Could not smooth it: '+e.message)}
+ d.busy=false;if(draft===d)render()}
+function wrinkles(d){
+ if(d.busy)return '<p>Smoothing wrinkles. This can take a minute.</p>';
+ return (d.smooth?`<div class="grid"><div>Before<img src="${d.before}" alt=""></div><div>Smoothed<img src="${d.smooth}" alt=""></div></div><p>Check that logos, color and shape still match.</p><div class="row">${btn('Use smoothed',`set('img',draft.smooth)`,d.img===d.smooth)}${btn('Keep before',`set('img',draft.before)`,d.img===d.before)}</div>`:'')+`<div class="seg">${btn('Auto Clean (free)',`draft.smooth&&set('img',draft.before)`,!d.smooth||d.img!==d.smooth)}${btn('Pro Studio Clean',`draft.smooth?set('img',draft.smooth):smooth()`,d.img===d.smooth)}</div>`}
+function keep(){const d=draft;if(d.busy)return;delete d.smooth;delete d.before;delete d.busy;if(d.type==='jewelry'){d.metal||='silver';d.weight||='thin'}delete d.orig;delete d.cleaned;delete d.isNew;const n=S.items.findIndex(i=>i.id===d.id);n<0?S.items.push(d):S.items[n]=d;draft=null;fits=[];save();render()}
+function remove(){if(!confirm('Delete this piece?'))return;const id=draft.id;S.items=S.items.filter(i=>i.id!==id);S.liked=S.liked.filter(l=>!l.includes(id));S.history.forEach(h=>h.ids=h.ids.filter(x=>x!==id));draft=null;fits=[];save();render()}
+
+async function backup(){
+ const f=new File([JSON.stringify(S)],'closet-backup.json',{type:'application/json'});
+ if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()}
+async function restore(file){
+ try{const d=JSON.parse(await file.text());
+  const okId=x=>/^i\d+$/.test(x);
+  if(!d.items.every(i=>okId(i.id)&&/^data:image\/jpeg;base64,[\w+/=]+$/.test(i.img)&&TYPES.includes(i.type)&&COLORS.includes(i.color)&&Array.isArray(i.occ))||!d.liked.every(l=>l.every(okId))||!d.history.every(h=>h.ids.every(okId)))throw 0;
+  if(!confirm('Replace this closet with the backup?'))return;
+  S={items:d.items,liked:d.liked,history:d.history,me:d.me||{}};fits=[];save();render()
+ }catch(e){alert('That isn’t a valid closet backup.')}}
+
+(async()=>{try{db=await open();S=await load()||S;ready=true;navigator.storage?.persist?.()}catch(e){alert('Storage is unavailable, so nothing will be saved. Leave private browsing and reload.')}render()})();
+</script>
+</body>
+</html>
